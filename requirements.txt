@@ -1,0 +1,4 @@
+ticktick-py
+python-dotenv
+requests>=2.31.0
+mcp[cli]>=1.0.0

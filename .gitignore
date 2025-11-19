@@ -1,0 +1,30 @@
+# Environment variables
+.env
+
+# MCP configuration (contains API keys)
+.mcp.json
+
+# TickTick OAuth tokens
+.ticktick-token.json
+.token-oauth
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db

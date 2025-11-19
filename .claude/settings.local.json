@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch"
+    ],
+    "deny": [],
+    "ask": []
+  },
+  "enabledMcpjsonServers": [
+    "weather",
+    "perplexity",
+    "ticktick"
+  ],
+  "disabledMcpjsonServers": [],
+  "enableAllProjectMcpServers": true
+}
