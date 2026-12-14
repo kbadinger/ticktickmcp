@@ -28,3 +28,30 @@ ENV/
 # OS
 .DS_Store
 Thumbs.db
+
+# --- credentials: never commit these (gitpurge) ---
+.mcp.json
+.ticktick-token.json
+.token-oauth
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+*.pem
+*.p12
+*.pfx
+*.keystore
+*.jks
+id_rsa
+id_ed25519
+*_rsa
+credentials*.json
+service-account*.json
+*adminsdk*.json
+
+# --- local-only / junk (2026-12-14 check-in sweep) ---
+.claude/settings.local.json
+*.pyc
+*.log
+node_modules/

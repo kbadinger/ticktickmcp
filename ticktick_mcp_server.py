@@ -105,6 +105,10 @@ def add_task(
             # Parse ISO date
             dt = datetime.fromisoformat(due_date.replace('Z', '+00:00'))
 
+        # Reject past dates
+        if dt.date() < datetime.now().date():
+            return f"Error: Cannot create task with due date in the past ({due_date})"
+
         task_data["dueDate"] = dt.strftime("%Y-%m-%dT%H:%M:%S+0000")
         task_data["timeZone"] = time_zone
 
@@ -201,7 +205,7 @@ def complete_task(task_title: str) -> str:
         return result + "\nPlease be more specific."
 
     task = matching[0]
-    client.complete_task(task['id'])
+    client.complete_task(task['id'], project_id=task.get('projectId'))
 
     return f"✓ Completed task: {task['title']}"
 
@@ -295,6 +299,27 @@ def get_task_details(task_title: str) -> str:
         result += f"Recurring: {task['repeat']}\n"
 
     return result
+
+
+@mcp.tool()
+def reload_auth() -> str:
+    """
+    Reload TickTick authentication token from disk.
+
+    Use this after running 'python ticktick_rest_api.py --auth' in terminal
+    to pick up the new token without restarting Claude.
+
+    Returns:
+        Success or error message
+    """
+    global _client
+    _client = None  # Clear cached client
+
+    try:
+        client = get_client()
+        return f"Reloaded auth successfully. Token: {client.access_token[:20]}..."
+    except Exception as e:
+        return f"Auth reload failed: {e}"
 
 
 @mcp.resource("ticktick://status")

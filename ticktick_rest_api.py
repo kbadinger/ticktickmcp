@@ -64,7 +64,7 @@ class TickTickClient:
         self.redirect_uri = redirect_uri
         self.access_token = None
         self.refresh_token = None
-        self.token_file = ".ticktick-token.json"
+        self.token_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".ticktick-token.json")
 
         # Try to load existing token
         self._load_token()
@@ -221,11 +221,20 @@ class TickTickClient:
         return response.json()
 
     # Task methods
-    def get_tasks(self):
-        """Get all tasks"""
-        response = self._request('GET', 'task')
-        response.raise_for_status()
-        return response.json()
+    def get_tasks(self, project_id: str = None):
+        """Get all tasks, optionally filtered by project ID"""
+        if project_id:
+            response = self._request('GET', f'project/{project_id}/data')
+            response.raise_for_status()
+            return response.json().get('tasks', [])
+        else:
+            # Fetch tasks from all projects
+            all_tasks = []
+            for project in self.get_projects():
+                response = self._request('GET', f'project/{project["id"]}/data')
+                response.raise_for_status()
+                all_tasks.extend(response.json().get('tasks', []))
+            return all_tasks
 
     def create_task(self, title, **kwargs):
         """
@@ -252,11 +261,14 @@ class TickTickClient:
         response.raise_for_status()
         return response.json()
 
-    def complete_task(self, task_id):
+    def complete_task(self, task_id, project_id=None):
         """Mark task as complete"""
-        response = self._request('POST', f'task/{task_id}/complete')
+        if project_id:
+            response = self._request('POST', f'project/{project_id}/task/{task_id}/complete')
+        else:
+            response = self._request('POST', f'task/{task_id}/complete')
         response.raise_for_status()
-        return response.json()
+        return response.json() if response.text else {"status": "completed"}
 
     def delete_task(self, project_id, task_id):
         """Delete a task"""
